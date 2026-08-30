@@ -11,11 +11,15 @@ import json
 import locale
 from loguru import logger
 
-# 设置UTF-8编码环境
-os.environ['PYTHONIOENCODING'] = 'utf-8'
-os.environ['PYTHONUTF8'] = '1'
+# 添加项目根目录到 Python 路径
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-# 设置系统编码
+# stdio 用 UTF-8，避免 Windows GBK 控制台崩溃；不启用 PYTHONUTF8（不改变应用编码）
+os.environ.setdefault('PYTHONIOENCODING', 'utf-8')
+from utils.stdio_utf8 import configure_stdio
+configure_stdio()
+
+# 设置系统编码（Windows 上这些 locale 通常不存在，失败则忽略）
 try:
     locale.setlocale(locale.LC_ALL, 'en_US.UTF-8')
 except locale.Error:
@@ -23,9 +27,6 @@ except locale.Error:
         locale.setlocale(locale.LC_ALL, 'C.UTF-8')
     except locale.Error:
         pass
-
-# 添加src目录到Python路径
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from MediaEngine import DeepSearchAgent, Settings
 from config import settings

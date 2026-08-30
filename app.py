@@ -5,10 +5,12 @@ Flask主应用 - 统一管理三个Streamlit应用
 import os
 import sys
 
-# 【修复】尽早设置环境变量，确保所有模块都使用无缓冲模式
-os.environ['PYTHONIOENCODING'] = 'utf-8'
-os.environ['PYTHONUTF8'] = '1'
+# stdio 用 UTF-8，避免 Windows GBK 控制台打印 emoji 崩溃。
+# 不设置 PYTHONUTF8：那会改变应用默认编码（open()/locale/filesystem）。
+os.environ.setdefault('PYTHONIOENCODING', 'utf-8')
 os.environ['PYTHONUNBUFFERED'] = '1'  # 禁用Python输出缓冲，确保日志实时输出
+from utils.stdio_utf8 import configure_stdio
+configure_stdio()
 
 import subprocess
 import time
@@ -639,12 +641,13 @@ def start_streamlit_app(app_name, script_path, port):
         env = os.environ.copy()
         env.update({
             'PYTHONIOENCODING': 'utf-8',
-            'PYTHONUTF8': '1',
             'LANG': 'en_US.UTF-8',
             'LC_ALL': 'en_US.UTF-8',
             'PYTHONUNBUFFERED': '1',  # 禁用Python缓冲
             'STREAMLIT_BROWSER_GATHER_USAGE_STATS': 'false'
         })
+        # 不启用 PYTHONUTF8，避免改变子进程应用编码。
+        env.pop('PYTHONUTF8', None)
         
         # 使用当前工作目录而不是脚本目录
         process = subprocess.Popen(

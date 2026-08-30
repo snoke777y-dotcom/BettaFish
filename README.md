@@ -424,6 +424,21 @@ INSIGHT_ENGINE_MODEL_NAME=
 
 #### 6.1 完整系统启动（推荐）
 
+Windows 中文系统默认控制台是 GBK，直接跑 Python 时启动横幅里的 emoji 会触发 `UnicodeEncodeError`。请用下面的启动脚本：它们只把**控制台/标准流**切到 UTF-8，**不会**设置 `PYTHONUTF8`，因此应用文件编码保持不变。
+
+```bash
+# Windows（cmd / PowerShell 均可）
+scripts\06_bootstrap\start_windows.bat
+
+# macOS
+./scripts/06_bootstrap/start_macos.sh
+
+# Linux / macOS 通用
+./scripts/06_bootstrap/start.sh
+```
+
+也可以在项目根目录手动启动（Mac / Linux 一般已是 UTF-8；Windows 请先 `chcp 65001`）：
+
 ```bash
 # 在项目根目录下，激活conda环境
 conda activate your_conda_name
