@@ -420,6 +420,21 @@ INSIGHT_ENGINE_MODEL_NAME=
 
 #### 6.1 Complete System Launch (Recommended)
 
+Chinese Windows consoles default to GBK, so startup banners with emoji can raise `UnicodeEncodeError`. Use these launchers: they switch **console/stdio** to UTF-8 only and do **not** set `PYTHONUTF8`, so application file encoding is unchanged.
+
+```bash
+# Windows (cmd or PowerShell)
+scripts\06_bootstrap\start_windows.bat
+
+# macOS
+./scripts/06_bootstrap/start_macos.sh
+
+# Linux / macOS
+./scripts/06_bootstrap/start.sh
+```
+
+You can still start manually from the project root (Mac/Linux are usually already UTF-8; on Windows run `chcp 65001` first):
+
 ```bash
 # In project root directory, activate conda environment
 conda activate your_conda_name
